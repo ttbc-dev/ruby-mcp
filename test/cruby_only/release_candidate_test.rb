@@ -601,10 +601,16 @@ def fake_gh_script(path)
         not_found.call("tag ref") unless ref
         puts JSON.generate(ref)
       elsif method == "POST" && rest == "git/tags"
+        unless body.is_a?(Hash) && body["tag"].is_a?(String) && body["message"].is_a?(String) &&
+               body["object"].is_a?(String) && body["object"].match?(/\A[0-9a-f]{40}\z/) &&
+               body["type"] == "commit" && body["tagger"].is_a?(Hash)
+          fail_http.call(422, "Invalid request (git/tags body shape)")
+        end
         sha = Digest::SHA256.hexdigest(JSON.generate(body))[0, 40]
         doc = {
           "sha" => sha, "tag" => body["tag"], "message" => body["message"],
-          "object" => body["object"], "tagger" => body["tagger"]
+          "object" => { "type" => body["type"], "sha" => body["object"] },
+          "tagger" => body["tagger"]
         }
         state["tag_objects"][sha] = doc
         save_state.call

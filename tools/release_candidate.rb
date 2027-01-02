@@ -235,7 +235,8 @@ module ReleaseCandidate
     body = {
       "tag" => tag,
       "message" => "aot_mcp #{tag}\n",
-      "object" => { "type" => "commit", "sha" => source_commit },
+      "object" => source_commit,
+      "type" => "commit",
       "tagger" => {
         "name" => "aot_mcp release-candidate",
         "email" => "release@example.invalid",
